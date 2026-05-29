@@ -9,6 +9,7 @@ const { HTTPFacilitatorClient } = require('@x402/core/server');
 const geocodeRouter = require('./routes/geocode');
 const weatherRouter = require('./routes/weather');
 const timezoneRouter = require('./routes/timezone');
+const poiRouter = require('./routes/poi');
 const mcpRouter = require('./routes/mcp');
 
 const app = express();
@@ -79,6 +80,25 @@ try {
         }}}
       },
 
+      'GET /x402/geo/poi': {
+        accepts: [{ scheme: 'exact', price: '$0.001', network: X402_NETWORK, payTo: PAY_TO }],
+        description: 'Find Points of Interest (POI) near a location. Search for restaurants, cafes, hotels, hospitals, pharmacies, banks, and 20+ other amenity types using OpenStreetMap.',
+        extensions: { bazaar: { info: {
+          description: 'Find Points of Interest near a city or coordinates using OpenStreetMap. Supports 20+ amenity types: restaurant, cafe, hotel, hospital, pharmacy, bank, supermarket, etc.',
+          input: { type: 'http', method: 'GET',
+            queryParams: { amenity: 'restaurant', city: 'New York', limit: '10' },
+            schema: { properties: {
+              amenity: { type: 'string', description: 'POI type: restaurant, cafe, hotel, hospital, pharmacy, bank, supermarket, parking, fuel, gym, school, police, bar, pub, atm, library, museum' },
+              city: { type: 'string', description: 'City name' },
+              lat: { type: 'string', description: 'Latitude (use with lon instead of city)' },
+              lon: { type: 'string', description: 'Longitude' },
+              limit: { type: 'string', description: 'Number of results (max 25)' }
+            }, required: [] }
+          },
+          output: { example: { success: true, amenity: 'restaurant', location: 'New York', count: 10, pois: [{ name: 'Shake Shack', lat: 40.757, lon: -73.985, address: { road: 'Broadway', city: 'New York' } }] } }
+        }}}
+      },
+
       'GET /x402/geo/timezone': {
         accepts: [{ scheme: 'exact', price: '$0.001', network: X402_NETWORK, payTo: PAY_TO }],
         description: 'Timezone lookup by coordinates, IP address, or country code/name. Includes country details.',
@@ -109,6 +129,7 @@ try {
 
 app.use('/x402/geo/geocode', geocodeRouter);
 app.use('/x402/geo/weather', weatherRouter);
+app.use('/x402/geo/poi', poiRouter);
 app.use('/x402/geo/timezone', timezoneRouter);
 
 app.listen(PORT, () => console.log(`AgentGeo running on port ${PORT}`));
